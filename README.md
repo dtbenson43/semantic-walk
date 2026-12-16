@@ -32,3 +32,4 @@ uv run pytest -v
 ## Documentation
 
 - [Corpus Audit & Embedding Compatibility Notes](docs/corpus_verification.md)
+- [Anchor Distance Calibration Results](docs/calibration_results.md)

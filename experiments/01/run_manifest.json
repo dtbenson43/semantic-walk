@@ -1,0 +1,287 @@
+{
+  "protocol_version": "1.0",
+  "protocol_date": "2026-12-15",
+  "created_utc": "2026-12-16T03:40:15.391325+00:00",
+  "dataset": {
+    "source_repo": "jwswj/wikipedia-en-embeddings",
+    "file": "wiki_minilm.ndjson.gz",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "embedding_dim": 384,
+    "preprocessing_version": "corpus.py:v1_float64_l2norm_to_float32"
+  },
+  "walk_source": {
+    "path": "results/walks/walks.jsonl",
+    "config": "Moderate",
+    "rank_interval": [
+      26,
+      75
+    ],
+    "num_hops": 3,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "outward_drift_enforced": false
+  },
+  "rng_seeds": {
+    "experiment_entropy": 2026121501,
+    "condition_codes": {
+      "B": 1,
+      "R": 2,
+      "D": 3,
+      "W": 4,
+      "S": 5
+    },
+    "execution_order_seed": 2026121502,
+    "blinded_eval_seed": 2026121503,
+    "human_eval_seed": 2026121504,
+    "bootstrap_seed": 2026121505,
+    "bootstrap_resamples": 10000
+  },
+  "generation_configs": {
+    "qwen_pilot": {
+      "backend": "lm_studio",
+      "base_url": "http://localhost:1234/v1",
+      "model": "qwen_qwen3-4b-instruct-2507",
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "max_tokens": 512,
+      "seed_policy": "walk_seed_per_block",
+      "max_retries": 2,
+      "status": "pending_investigator_approval"
+    },
+    "deepseek_replication": {
+      "backend": "openrouter",
+      "base_url": "https://openrouter.ai/api/v1",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "provider": {
+        "only": [
+          "deepinfra/fp8"
+        ],
+        "allow_fallbacks": false
+      },
+      "reasoning": {
+        "enabled": false
+      },
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "max_tokens": 512,
+      "status": "locked_until_separate_decision"
+    }
+  },
+  "human_eval_blocks": [
+    {
+      "prompt_id": "P01",
+      "anchor": "gravity",
+      "walk_seed": 43,
+      "block_id": "P01_s43"
+    },
+    {
+      "prompt_id": "P02",
+      "anchor": "democracy",
+      "walk_seed": 45,
+      "block_id": "P02_s45"
+    },
+    {
+      "prompt_id": "P03",
+      "anchor": "fermentation",
+      "walk_seed": 43,
+      "block_id": "P03_s43"
+    },
+    {
+      "prompt_id": "P04",
+      "anchor": "loneliness",
+      "walk_seed": 44,
+      "block_id": "P04_s44"
+    },
+    {
+      "prompt_id": "P05",
+      "anchor": "recursion",
+      "walk_seed": 42,
+      "block_id": "P05_s42"
+    },
+    {
+      "prompt_id": "P06",
+      "anchor": "symbiosis",
+      "walk_seed": 46,
+      "block_id": "P06_s46"
+    },
+    {
+      "prompt_id": "P07",
+      "anchor": "currency",
+      "walk_seed": 43,
+      "block_id": "P07_s43"
+    },
+    {
+      "prompt_id": "P08",
+      "anchor": "camouflage",
+      "walk_seed": 44,
+      "block_id": "P08_s44"
+    },
+    {
+      "prompt_id": "P09",
+      "anchor": "entropy",
+      "walk_seed": 44,
+      "block_id": "P09_s44"
+    },
+    {
+      "prompt_id": "P10",
+      "anchor": "memory",
+      "walk_seed": 44,
+      "block_id": "P10_s44"
+    },
+    {
+      "prompt_id": "P11",
+      "anchor": "coral reef",
+      "walk_seed": 42,
+      "block_id": "P11_s42"
+    },
+    {
+      "prompt_id": "P12",
+      "anchor": "clockwork",
+      "walk_seed": 42,
+      "block_id": "P12_s42"
+    }
+  ],
+  "git": {
+    "commit": "141308b00e53a212d3d3c95263ebcfc9c70d3d86",
+    "dirty": true
+  },
+  "environment": {
+    "python_version": "3.13.5",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.2",
+      "openai": "3.70.0",
+      "matplotlib": "3.11.2",
+      "pytest": "9.2.0"
+    }
+  },
+  "lm_studio_models": [
+    {
+      "id": "qwen_qwen3-4b-instruct-2507",
+      "object": "model",
+      "type": "llm",
+      "publisher": "bartowski",
+      "arch": "qwen3",
+      "compatibility_type": "gguf",
+      "quantization": "BF16",
+      "state": "loaded",
+      "max_context_length": 262144,
+      "loaded_context_length": 8192,
+      "capabilities": [
+        "tool_use"
+      ]
+    },
+    {
+      "id": "text-embedding-all-minilm-l6-v2@f16",
+      "object": "model",
+      "type": "embeddings",
+      "publisher": "Mozilla",
+      "arch": "bert",
+      "compatibility_type": "gguf",
+      "quantization": "F16",
+      "state": "loaded",
+      "max_context_length": 512,
+      "loaded_context_length": 2048
+    }
+  ],
+  "files": {
+    "raw_corpus": {
+      "path": "data/wiki_minilm.ndjson.gz",
+      "size_bytes": 654784495,
+      "sha256": "3bc4755a26037f4d78b8a931d84c2a7c5d5271aa6e64bb976d1d8b4cb29b97bc"
+    },
+    "processed_embeddings": {
+      "path": "data/processed/embeddings.npy",
+      "size_bytes": 344804480,
+      "sha256": "f476534bca51b5d7b3ab0fe3c45abef64a7226b3b3417357f512ac713fb66513"
+    },
+    "walks_jsonl": {
+      "path": "results/walks/walks.jsonl",
+      "size_bytes": 411674,
+      "sha256": "baf688a0bce365f1ea263877ff0503195cc1d68052f8b867f9b35bf5db7f3bbe"
+    },
+    "prompts_manifest": {
+      "path": "experiments/01/prompts.json",
+      "size_bytes": 4805,
+      "sha256": "7cd8c4db61adba261cde8f24d37f8cbfdaaab0ec06a0a3d3f551a8fa669daa32"
+    },
+    "stimuli_jsonl": {
+      "path": "experiments/01/stimuli.jsonl",
+      "size_bytes": 938104,
+      "sha256": "42b49daebe2c4e7f75624a7365feacf41e809486fb765c3b180ae94677af1bea"
+    }
+  },
+  "stimuli_diagnostics": {
+    "total_stimuli": 300,
+    "counts_by_condition": {
+      "B": 60,
+      "R": 60,
+      "D": 60,
+      "W": 60,
+      "S": 60
+    },
+    "d_distance_matching": {
+      "total_slots": 180,
+      "fallback_slots": 2,
+      "tolerance_counts": {
+        "<=0.005": 178,
+        "<=0.01": 1,
+        "<=0.05": 1
+      },
+      "abs_error_min": 2.0265579223632812e-05,
+      "abs_error_median": 0.0024848580360412598,
+      "abs_error_mean": 0.00265962494433754,
+      "abs_error_p95": 0.004776085913181305,
+      "abs_error_max": 0.02861917018890381,
+      "pool_size_min": 1,
+      "pool_size_median": 34.5,
+      "pool_size_max": 12852
+    },
+    "s_permutation_counts": {
+      "(0, 2, 1)": 13,
+      "(1, 0, 2)": 15,
+      "(1, 2, 0)": 12,
+      "(2, 0, 1)": 10,
+      "(2, 1, 0)": 10
+    },
+    "reference_chars_by_condition": {
+      "B": {
+        "mean": 14.0,
+        "std": 0.0,
+        "min": 14,
+        "max": 14
+      },
+      "R": {
+        "mean": 615.4166666666666,
+        "std": 60.72541798035555,
+        "min": 426,
+        "max": 695
+      },
+      "D": {
+        "mean": 633.5666666666667,
+        "std": 38.058011275186495,
+        "min": 502,
+        "max": 675
+      },
+      "W": {
+        "mean": 634.2166666666667,
+        "std": 48.69294667152067,
+        "min": 455,
+        "max": 685
+      },
+      "S": {
+        "mean": 634.2166666666667,
+        "std": 48.69294667152067,
+        "min": 455,
+        "max": 685
+      }
+    }
+  }
+}
