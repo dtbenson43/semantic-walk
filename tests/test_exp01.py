@@ -17,16 +17,22 @@ from semantic_walk.exp01 import (
     CONDITIONS,
     FORBIDDEN_BLINDED_FIELDS,
     FROZEN_PROMPTS,
+    JUDGE_MODEL,
+    JUDGE_PROVIDER,
     SHARED_RESPONSE_INSTRUCTION,
     SYSTEM_MESSAGE,
     WALK_SEEDS,
+    build_judge_request,
     build_judge_user_message,
     build_stimuli,
+    export_human_eval_sheet,
     load_moderate_walks,
     paired_contrast_analysis,
+    parse_and_validate_score_json,
     prepare_blinded_eval,
     render_reference_block,
     render_user_message,
+    run_blinded_judge,
     run_generation,
     select_distance_matched_candidate,
     select_human_eval_blocks,
@@ -324,3 +330,92 @@ def test_paired_prompt_level_bootstrap_analysis() -> None:
     assert res1["median_diff"] == pytest.approx(1.0)
     assert res1["proportion_positive_prompts"] == pytest.approx(1.0)
     assert res1["bootstrap_ci_95"] == [pytest.approx(1.0), pytest.approx(1.0)]
+
+
+def test_judge_request_validation_and_resumability(tmp_path: Path) -> None:
+    item = {
+        "eval_id": "eval_abc123",
+        "task": "Invent a gravity puzzle.",
+        "shared_response_instruction": SHARED_RESPONSE_INSTRUCTION,
+        "response_text": "A compact gravity puzzle.",
+    }
+    req = build_judge_request(item)
+    assert req["model"] == JUDGE_MODEL == "openai/gpt-6.2-sol"
+    assert "temperature" not in req
+    assert req["extra_body"]["reasoning"] == {"effort": "low"}
+    assert req["extra_body"]["provider"] == {"only": [JUDGE_PROVIDER], "allow_fallbacks": False}
+    assert req["response_format"]["type"] == "json_schema"
+
+    good = parse_and_validate_score_json(
+        '{"creative_merit": 4, "originality": 4, "usefulness": 3, "coherence": 5, "adherence": 5, "rationale": "Clear."}'
+    )
+    assert good["creative_merit"] == 4
+    with pytest.raises(ValueError):
+        parse_and_validate_score_json(
+            '{"creative_merit": 6, "originality": 4, "usefulness": 3, "coherence": 5, "adherence": 5, "rationale": "Bad."}'
+        )
+
+    calls = 0
+
+    class _FakeCompletions:
+        def create(self, **kwargs: Any) -> Any:
+            nonlocal calls
+            calls += 1
+            return SimpleNamespace(
+                id=f"j_{calls}",
+                model=kwargs["model"],
+                choices=[
+                    SimpleNamespace(
+                        finish_reason="stop",
+                        message=SimpleNamespace(
+                            content='{"creative_merit": 4, "originality": 4, "usefulness": 4, "coherence": 5, "adherence": 5, "rationale": "Solid."}'
+                        ),
+                    )
+                ],
+                usage=SimpleNamespace(prompt_tokens=200, completion_tokens=80, total_tokens=280),
+            )
+
+    fake_client = SimpleNamespace(chat=SimpleNamespace(completions=_FakeCompletions()))
+    scores_path = tmp_path / "scores.jsonl"
+    jmanifest = tmp_path / "judge_manifest.json"
+
+    c1 = run_blinded_judge([item], scores_path=scores_path, judge_manifest_path=jmanifest, max_workers=1, client=fake_client)
+    assert c1 == {"skipped": 0, "ok": 1, "error": 0}
+    assert calls == 1
+
+    c2 = run_blinded_judge([item], scores_path=scores_path, judge_manifest_path=jmanifest, max_workers=1, client=fake_client)
+    assert c2 == {"skipped": 1, "ok": 0, "error": 0}
+    assert calls == 1
+
+
+def test_export_human_eval_sheet_is_anonymized(tmp_path: Path) -> None:
+    blinded = [
+        {
+            "eval_id": "eval_111",
+            "task": "Task one.",
+            "shared_response_instruction": SHARED_RESPONSE_INSTRUCTION,
+            "response_text": "Response one.",
+        },
+        {
+            "eval_id": "eval_222",
+            "task": "Task one.",
+            "shared_response_instruction": SHARED_RESPONSE_INSTRUCTION,
+            "response_text": "Response two.",
+        },
+    ]
+    key = [
+        {"eval_id": "eval_111", "eval_order": 5, "block_id": "P01_s42", "prompt_id": "P01", "condition": "W"},
+        {"eval_id": "eval_222", "eval_order": 1, "block_id": "P01_s42", "prompt_id": "P01", "condition": "B"},
+    ]
+    blocks = [{"prompt_id": "P01", "block_id": "P01_s42", "walk_seed": 42, "anchor": "gravity"}]
+
+    sheet, csv_path, n = export_human_eval_sheet(
+        blinded, key, blocks, sheet_path=tmp_path / "sheet.md", template_csv_path=tmp_path / "scores.csv"
+    )
+    assert n == 2
+    sheet_text = sheet.read_text(encoding="utf-8")
+    csv_text = csv_path.read_text(encoding="utf-8")
+    assert "eval_222" in sheet_text and "eval_111" in sheet_text
+    assert "P01_s42" not in sheet_text
+    assert "condition" not in csv_text.lower()
+

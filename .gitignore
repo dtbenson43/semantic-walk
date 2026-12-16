@@ -12,3 +12,6 @@ build/
 
 # Downloaded datasets
 data/
+
+# Local scratch / temporary tools
+.temp/

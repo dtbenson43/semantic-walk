@@ -1,0 +1,72 @@
+{
+  "frozen_utc": "2026-12-16T06:51:00.279476+00:00",
+  "model": "openai/gpt-6.3-astra",
+  "provider": {
+    "only": [
+      "openai"
+    ],
+    "allow_fallbacks": false
+  },
+  "reasoning": {
+    "effort": "high"
+  },
+  "max_tokens": 8192,
+  "seed": 42,
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "exp01_rubric_score",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "creative_merit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "originality": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "usefulness": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "coherence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "adherence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "rationale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "creative_merit",
+          "originality",
+          "usefulness",
+          "coherence",
+          "adherence",
+          "rationale"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "system_prompt": "You are an independent, blinded evaluator scoring a single creative problem-solving response. Judge strictly on the provided task and response. Do not assume unstated facts, and do not reward obscure jargon or bizarre combinations unless they are coherent and useful. Return valid JSON only matching the requested schema.",
+  "rubric_dimensions": [
+    "creative_merit",
+    "originality",
+    "usefulness",
+    "coherence",
+    "adherence"
+  ]
+}

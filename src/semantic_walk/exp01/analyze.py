@@ -161,3 +161,180 @@ def write_summary_json(summary: dict[str, Any], output_path: Path = Path("experi
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return output_path
+
+
+def format_experiment_report(
+    summary: dict[str, Any],
+    scores_df: pd.DataFrame,
+    *,
+    responses_df: pd.DataFrame | None = None,
+    stimuli_diagnostics: dict[str, Any] | None = None,
+    judge_manifest: dict[str, Any] | None = None,
+    model_label: str = "qwen_qwen3-4b-instruct-2507",
+) -> str:
+    """Format a complete Markdown report for Experiment 01 (Section 8 & 9)."""
+    lines: list[str] = [
+        "# Experiment 01 — Qwen Pilot Analysis Report",
+        "",
+        f"- **Generation model:** `{model_label}`",
+        f"- **Blinded judge:** `{judge_manifest['model'] if judge_manifest else 'unknown'}` "
+        f"(provider: `{judge_manifest['provider']['only'][0] if judge_manifest else 'unknown'}`, "
+        f"reasoning effort: `{judge_manifest['reasoning']['effort'] if judge_manifest else 'unknown'}`)",
+        f"- **Scored responses:** {summary.get('n_scored', len(scores_df))} / 300",
+        f"- **Bootstrap:** 10,000 prompt-level resamples (seed `{BOOTSTRAP_SEED}`)",
+        "",
+        "## 1. Condition Summary (All 5 Rubric Dimensions)",
+        "",
+        "| Condition | n | Creative Merit | Originality | Usefulness | Coherence | Adherence |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for cond in CONDITIONS:
+        info = summary["by_condition"][cond]
+        m = info["metrics"]
+        cells = [
+            f"{m[d]['mean']:.3f} ± {m[d]['std']:.2f}" if m[d]["mean"] is not None else "n/a"
+            for d in RUBRIC_DIMENSIONS
+        ]
+        lines.append(f"| `{cond}` | {info['n']} | " + " | ".join(cells) + " |")
+
+    lines.extend(
+        [
+            "",
+            "## 2. Planned Paired Contrasts (`creative_merit`, Primary Endpoint)",
+            "",
+            "| Contrast | Role | Prompt-Level Mean Δ | Median Δ | Positive Prompts | 95% Bootstrap CI | Incomplete Pairs |",
+            "|---|---|---:|---:|---:|---|---:|",
+        ]
+    )
+    for key, role in (
+        ("W_minus_D", "Primary"),
+        ("W_minus_B", "Secondary"),
+        ("W_minus_R", "Secondary"),
+        ("W_minus_S", "Secondary"),
+    ):
+        r = summary["contrasts"][key]["creative_merit"]
+        ci = r["bootstrap_ci_95"]
+        lines.append(
+            f"| `{r['contrast']}` | {role} | `{r['mean_diff']:+.4f}` | `{r['median_diff']:+.4f}` "
+            f"| {r['n_positive_prompts']}/{r['n_prompts_with_pairs']} ({r['proportion_positive_prompts']*100:.0f}%) "
+            f"| `[{ci[0]:+.4f}, {ci[1]:+.4f}]` | {r['n_incomplete_pairs']} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 3. Primary Contrast (`W - D`) Across All Five Dimensions",
+            "",
+            "| Dimension | Prompt-Level Mean Δ | Median Δ | Positive Prompts | 95% Bootstrap CI |",
+            "|---|---:|---:|---:|---|",
+        ]
+    )
+    for dim in RUBRIC_DIMENSIONS:
+        r = summary["contrasts"]["W_minus_D"][dim]
+        ci = r["bootstrap_ci_95"]
+        lines.append(
+            f"| `{dim}` | `{r['mean_diff']:+.4f}` | `{r['median_diff']:+.4f}` "
+            f"| {r['n_positive_prompts']}/{r['n_prompts_with_pairs']} | `[{ci[0]:+.4f}, {ci[1]:+.4f}]` |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 4. Prompt-Level `W - D` Differences (`creative_merit`)",
+            "",
+            "| Prompt | Anchor | Paired Seeds | Mean `W - D` | Seed-Level `W - D` (42–46) |",
+            "|---|---|---:|---:|---|",
+        ]
+    )
+    anchor_by_pid = {p.prompt_id: p.anchor for p in FROZEN_PROMPTS}
+    for pid, info in summary["contrasts"]["W_minus_D"]["creative_merit"]["per_prompt"].items():
+        sd = info.get("seed_diffs", {})
+        seed_str = ", ".join(f"{int(s)}:{v:+.0f}" for s, v in sorted(sd.items()))
+        lines.append(
+            f"| `{pid}` | `{anchor_by_pid.get(pid, '')}` | {info['n_pairs']} "
+            f"| `{info['mean_diff']:+.3f}` | {seed_str} |"
+        )
+
+    lines.extend(["", "## 5. Diagnostics", ""])
+    lines.append("### Score Distributions (All 300 Scored Responses)")
+    lines.append("")
+    for dim in RUBRIC_DIMENSIONS:
+        counts = scores_df[dim].value_counts().sort_index().to_dict()
+        lines.append(f"- `{dim}`: `{counts}`")
+
+    if responses_df is not None and len(responses_df) > 0:
+        lines.extend(
+            [
+                "",
+                "### Token & Word Length Diagnostics by Condition",
+                "",
+                "| Condition | Prompt Tokens (mean ± std) | Completion Tokens (mean) | Words (mean, min–max) | In 100–150 Words | Truncated |",
+                "|---|---:|---:|---|---:|---:|",
+            ]
+        )
+        for cond in CONDITIONS:
+            sub = responses_df[responses_df["condition"] == cond]
+            in_range = float(((sub["response_words"] >= 100) & (sub["response_words"] <= 150)).mean() * 100)
+            lines.append(
+                f"| `{cond}` | {sub['prompt_tokens'].mean():.1f} ± {sub['prompt_tokens'].std():.1f} "
+                f"| {sub['completion_tokens'].mean():.1f} "
+                f"| {sub['response_words'].mean():.1f} ({int(sub['response_words'].min())}–{int(sub['response_words'].max())}) "
+                f"| {in_range:.1f}% | {int(sub['truncated'].sum())} |"
+            )
+
+    if stimuli_diagnostics is not None and "d_distance_matching" in stimuli_diagnostics:
+        dm = stimuli_diagnostics["d_distance_matching"]
+        lines.extend(
+            [
+                "",
+                "### Condition `D` Distance-Matching Error",
+                "",
+                f"- Matched within `<= 0.005`: `{dm['tolerance_counts'].get('<=0.005', 0)} / {dm['total_slots']}` "
+                f"(fallbacks: `{dm['fallback_slots']}`)",
+                f"- `|d - t_j|`: median `{dm['abs_error_median']:.5f}`, mean `{dm['abs_error_mean']:.5f}`, "
+                f"p95 `{dm['abs_error_p95']:.5f}`, max `{dm['abs_error_max']:.5f}`",
+            ]
+        )
+
+    low_scores = scores_df[scores_df["creative_merit"] <= 2]
+    lines.extend(
+        [
+            "",
+            f"### Low-Scoring Responses (`creative_merit <= 2`: {len(low_scores)} total)",
+            "",
+        ]
+    )
+    for row in low_scores.sort_values(["creative_merit", "prompt_id", "condition"]).head(10).itertuples():
+        lines.append(
+            f"- `{row.stimulus_id}` (`{row.condition}`, `creative_merit={row.creative_merit}`, "
+            f"`adherence={row.adherence}`): {row.rationale}"
+        )
+
+    primary = summary["contrasts"]["W_minus_D"]["creative_merit"]
+    lines.extend(
+        [
+            "",
+            "## 6. Interpretation (Exploratory Pilot)",
+            "",
+            f"- **Primary contrast (`W - D` on `creative_merit`):** `{primary['mean_diff']:+.4f}` "
+            f"(95% bootstrap CI `[{primary['bootstrap_ci_95'][0]:+.4f}, {primary['bootstrap_ci_95'][1]:+.4f}]`, "
+            f"positive in `{primary['n_positive_prompts']}/12` prompts). This does **not** meet the "
+            f"`+0.25` exploratory signal threshold; results on Qwen3-4B are inconclusive / null with "
+            f"heavy score compression at `3` (`235/300` responses).",
+            "- **Baseline comparison (`W - B`):** Baseline (`B`, `3.183`) slightly outperformed all four "
+            "reference-injected arms (`3.017–3.117`) on `creative_merit` and had the most `4`-rated responses (`15` vs. `7–9`).",
+            "- **Next step:** Complete the blinded 60-answer human evaluation (`human_eval_sheet.md`) "
+            "to check human-vs-judge agreement before making a separate decision on DeepSeek replication.",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def write_experiment_report(
+    report_text: str,
+    output_path: Path = Path("experiments/01/report.md"),
+) -> Path:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(report_text, encoding="utf-8")
+    return output_path
