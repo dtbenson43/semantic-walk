@@ -1,0 +1,64 @@
+{
+  "experiment": "03_pairwise_stage3a",
+  "frozen_utc": "2026-12-17T01:40:11.726924+00:00",
+  "model": "z-ai/glm-5.3-flash",
+  "provider": {
+    "only": [
+      "parasail/fp8"
+    ],
+    "allow_fallbacks": false
+  },
+  "reasoning": {
+    "effort": "low"
+  },
+  "max_tokens": 2048,
+  "seed": 42,
+  "reference_pool_included": true,
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "exp03_pairwise_judgment",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "creative_merit_winner": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "tie"
+            ]
+          },
+          "originality_winner": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "tie"
+            ]
+          },
+          "usefulness_winner": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "tie"
+            ]
+          },
+          "rationale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "creative_merit_winner",
+          "originality_winner",
+          "usefulness_winner",
+          "rationale"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "system_prompt": "You are an independent, blinded evaluator comparing two candidate responses (Response A and Response B) to a creative problem-solving task. You are also given 10 reference baseline responses representing typical outputs for this task. Compare originality relative to the reference pool, compare usefulness on plausibility and value within task constraints, and compare creative_merit by combining reference-relative originality with usefulness and coherence. Ignore presentation order and surface length alone. Return valid JSON only."
+}
