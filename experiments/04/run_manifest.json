@@ -1,0 +1,76 @@
+{
+  "experiment": "04_hop_distance_density",
+  "protocol_version": "1.0",
+  "num_stimuli": 240,
+  "configs": [
+    "Close",
+    "Moderate",
+    "Exploratory",
+    "Remote"
+  ],
+  "execution_order_seed": 2026121604,
+  "stimuli_sha256": "31ac686d699012965ee1bc34e7f0feac52d99ab1bc2543671e211274615c0f5c",
+  "walks_sha256": "baf688a0bce365f1ea263877ff0503195cc1d68052f8b867f9b35bf5db7f3bbe",
+  "anchor_density": {
+    "P01": {
+      "anchor": "gravity",
+      "anchor_corpus_id": "27404",
+      "anchor_d50": 0.6118893027305603
+    },
+    "P02": {
+      "anchor": "democracy",
+      "anchor_corpus_id": "63568",
+      "anchor_d50": 0.546239823102951
+    },
+    "P03": {
+      "anchor": "fermentation",
+      "anchor_corpus_id": "194461",
+      "anchor_d50": 0.5814184546470642
+    },
+    "P04": {
+      "anchor": "loneliness",
+      "anchor_corpus_id": "64803",
+      "anchor_d50": 0.6239493489265442
+    },
+    "P05": {
+      "anchor": "recursion",
+      "anchor_corpus_id": "144798",
+      "anchor_d50": 0.5956524014472961
+    },
+    "P06": {
+      "anchor": "symbiosis",
+      "anchor_corpus_id": "154401",
+      "anchor_d50": 0.5371406972408295
+    },
+    "P07": {
+      "anchor": "currency",
+      "anchor_corpus_id": "99209",
+      "anchor_d50": 0.49372899532318115
+    },
+    "P08": {
+      "anchor": "camouflage",
+      "anchor_corpus_id": "178379",
+      "anchor_d50": 0.5797790288925171
+    },
+    "P09": {
+      "anchor": "entropy",
+      "anchor_corpus_id": "112390",
+      "anchor_d50": 0.6378140151500702
+    },
+    "P10": {
+      "anchor": "memory",
+      "anchor_corpus_id": "208048",
+      "anchor_d50": 0.5958307683467865
+    },
+    "P11": {
+      "anchor": "coral reef",
+      "anchor_corpus_id": "77740",
+      "anchor_d50": 0.5532052516937256
+    },
+    "P12": {
+      "anchor": "clockwork",
+      "anchor_corpus_id": "61590",
+      "anchor_d50": 0.5770843923091888
+    }
+  }
+}

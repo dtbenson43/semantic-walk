@@ -1,0 +1,399 @@
+{
+  "experiment": "05_distance_vs_rank",
+  "protocol_version": "1.0",
+  "seeds": {
+    "walk_seeds": [
+      42,
+      43
+    ],
+    "ref_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+    ],
+    "ref_exec_seed": 2026121610,
+    "gen_exec_seed": 2026121611,
+    "blinded_seed": 2026121612,
+    "bootstrap_seed": 2026121614
+  },
+  "human_eval_blocks": [
+    {
+      "prompt_id": "P17",
+      "density_quartile": "Q1",
+      "task_type": "game_mechanic",
+      "anchor": "bridge",
+      "walk_seed": 42,
+      "block_id": "P17_s42"
+    },
+    {
+      "prompt_id": "P14",
+      "density_quartile": "Q1",
+      "task_type": "learning_activity",
+      "anchor": "volcano",
+      "walk_seed": 43,
+      "block_id": "P14_s43"
+    },
+    {
+      "prompt_id": "P18",
+      "density_quartile": "Q1",
+      "task_type": "civic_physical_system",
+      "anchor": "museum",
+      "walk_seed": 42,
+      "block_id": "P18_s42"
+    },
+    {
+      "prompt_id": "P19",
+      "density_quartile": "Q2",
+      "task_type": "game_mechanic",
+      "anchor": "lichen",
+      "walk_seed": 42,
+      "block_id": "P19_s42"
+    },
+    {
+      "prompt_id": "P24",
+      "density_quartile": "Q2",
+      "task_type": "learning_activity",
+      "anchor": "pollination",
+      "walk_seed": 43,
+      "block_id": "P24_s43"
+    },
+    {
+      "prompt_id": "P22",
+      "density_quartile": "Q2",
+      "task_type": "civic_physical_system",
+      "anchor": "orchestra",
+      "walk_seed": 42,
+      "block_id": "P22_s42"
+    },
+    {
+      "prompt_id": "P26",
+      "density_quartile": "Q3",
+      "task_type": "game_mechanic",
+      "anchor": "morse code",
+      "walk_seed": 43,
+      "block_id": "P26_s43"
+    },
+    {
+      "prompt_id": "P30",
+      "density_quartile": "Q3",
+      "task_type": "learning_activity",
+      "anchor": "tide",
+      "walk_seed": 43,
+      "block_id": "P30_s43"
+    },
+    {
+      "prompt_id": "P29",
+      "density_quartile": "Q3",
+      "task_type": "civic_physical_system",
+      "anchor": "cooperative",
+      "walk_seed": 42,
+      "block_id": "P29_s42"
+    },
+    {
+      "prompt_id": "P32",
+      "density_quartile": "Q4",
+      "task_type": "game_mechanic",
+      "anchor": "echolocation",
+      "walk_seed": 43,
+      "block_id": "P32_s43"
+    },
+    {
+      "prompt_id": "P31",
+      "density_quartile": "Q4",
+      "task_type": "learning_activity",
+      "anchor": "osmosis",
+      "walk_seed": 42,
+      "block_id": "P31_s42"
+    },
+    {
+      "prompt_id": "P34",
+      "density_quartile": "Q4",
+      "task_type": "civic_physical_system",
+      "anchor": "arbitration",
+      "walk_seed": 42,
+      "block_id": "P34_s42"
+    }
+  ],
+  "hashes": {
+    "prompts_json": "6a47f96990aa47b68d6bf8d00d671082822772cd3a33a68dd37baa1532a31c41",
+    "walks_jsonl": "a2886c9f2d3d820eab7456c1a8eaad3c0d64c48144f930ec24cc0eb67f011c15",
+    "stimuli_jsonl": "add58cd660b46376fef55f840e52c412512c84fc79c41d9056f1895f0c8958e8"
+  },
+  "walk_audit": {
+    "n_tasks": 24,
+    "n_walks": 192,
+    "n_total_hops": 576,
+    "n_total_stimuli": 240,
+    "total_fallback_hops": 0,
+    "fallbacks": [],
+    "task_type_by_quartile": {
+      "Q1": {
+        "game_mechanic": 2,
+        "learning_activity": 2,
+        "civic_physical_system": 2
+      },
+      "Q2": {
+        "game_mechanic": 2,
+        "civic_physical_system": 2,
+        "learning_activity": 2
+      },
+      "Q3": {
+        "learning_activity": 2,
+        "game_mechanic": 2,
+        "civic_physical_system": 2
+      },
+      "Q4": {
+        "learning_activity": 2,
+        "game_mechanic": 2,
+        "civic_physical_system": 2
+      }
+    },
+    "by_condition": {
+      "RC": {
+        "n_walks": 48,
+        "n_hops": 144,
+        "n_fallback_hops": 0,
+        "hop_distance_mean": 0.4943408543864886,
+        "hop_distance_std": 0.05867511913859628,
+        "hop_distance_min": 0.3730427622795105,
+        "hop_distance_max": 0.6568244993686676,
+        "final_anchor_distance_mean": 0.7104497869731858,
+        "realized_rank_median": 18.0,
+        "realized_rank_p10": 12.0,
+        "realized_rank_p90": 24.0,
+        "pool_size_min": 14,
+        "pool_size_median": 15.0,
+        "pool_size_max": 15,
+        "spearman_anchor_d50_vs_hop_dist": 0.8270694782886095
+      },
+      "RR": {
+        "n_walks": 48,
+        "n_hops": 144,
+        "n_fallback_hops": 0,
+        "hop_distance_mean": 0.6857269682611028,
+        "hop_distance_std": 0.07149934564491879,
+        "hop_distance_min": 0.4011531472206116,
+        "hop_distance_max": 0.791494220495224,
+        "final_anchor_distance_mean": 0.9087780246627517,
+        "realized_rank_median": 719.5,
+        "realized_rank_p10": 355.6,
+        "realized_rank_p90": 999.8000000000001,
+        "pool_size_min": 898,
+        "pool_size_median": 900.0,
+        "pool_size_max": 900,
+        "spearman_anchor_d50_vs_hop_dist": 0.3799696657543415
+      },
+      "DC": {
+        "n_walks": 48,
+        "n_hops": 144,
+        "n_fallback_hops": 0,
+        "hop_distance_mean": 0.527287128691872,
+        "hop_distance_std": 0.02467387243017595,
+        "hop_distance_min": 0.4818386435508728,
+        "hop_distance_max": 0.5599703192710876,
+        "final_anchor_distance_mean": 0.7409543936761717,
+        "realized_rank_median": 26.0,
+        "realized_rank_p10": 7.0,
+        "realized_rank_p90": 132.30000000000015,
+        "pool_size_min": 2,
+        "pool_size_median": 28.5,
+        "pool_size_max": 521,
+        "spearman_anchor_d50_vs_hop_dist": 0.07842712940955819
+      },
+      "DR": {
+        "n_walks": 48,
+        "n_hops": 144,
+        "n_fallback_hops": 0,
+        "hop_distance_mean": 0.7095315601262782,
+        "hop_distance_std": 0.022269281398197612,
+        "hop_distance_min": 0.6619693636894226,
+        "hop_distance_max": 0.7397096157073975,
+        "final_anchor_distance_mean": 0.9074900547372332,
+        "realized_rank_median": 696.0,
+        "realized_rank_p10": 236.0,
+        "realized_rank_p90": 2755.0000000000005,
+        "pool_size_min": 110,
+        "pool_size_median": 893.0,
+        "pool_size_max": 7565,
+        "spearman_anchor_d50_vs_hop_dist": 0.15011951917452826
+      }
+    },
+    "anchor_density": {
+      "P13": {
+        "anchor": "calendar",
+        "anchor_corpus_id": "202435",
+        "density_quartile": "Q1",
+        "task_type": "game_mechanic",
+        "anchor_d50": 0.4496224522590637
+      },
+      "P14": {
+        "anchor": "volcano",
+        "anchor_corpus_id": "32146",
+        "density_quartile": "Q1",
+        "task_type": "learning_activity",
+        "anchor_d50": 0.4631393551826477
+      },
+      "P15": {
+        "anchor": "constellation",
+        "anchor_corpus_id": "35490",
+        "density_quartile": "Q1",
+        "task_type": "civic_physical_system",
+        "anchor_d50": 0.4662189483642578
+      },
+      "P16": {
+        "anchor": "fossil",
+        "anchor_corpus_id": "210406",
+        "density_quartile": "Q1",
+        "task_type": "learning_activity",
+        "anchor_d50": 0.4846384525299072
+      },
+      "P17": {
+        "anchor": "bridge",
+        "anchor_corpus_id": "22903",
+        "density_quartile": "Q1",
+        "task_type": "game_mechanic",
+        "anchor_d50": 0.5023373067378998
+      },
+      "P18": {
+        "anchor": "museum",
+        "anchor_corpus_id": "38436",
+        "density_quartile": "Q1",
+        "task_type": "civic_physical_system",
+        "anchor_d50": 0.5045031309127808
+      },
+      "P19": {
+        "anchor": "lichen",
+        "anchor_corpus_id": "129623",
+        "density_quartile": "Q2",
+        "task_type": "game_mechanic",
+        "anchor_d50": 0.5291676223278046
+      },
+      "P20": {
+        "anchor": "printing press",
+        "anchor_corpus_id": "160947",
+        "density_quartile": "Q2",
+        "task_type": "civic_physical_system",
+        "anchor_d50": 0.5380611419677734
+      },
+      "P21": {
+        "anchor": "photosynthesis",
+        "anchor_corpus_id": "180025",
+        "density_quartile": "Q2",
+        "task_type": "learning_activity",
+        "anchor_d50": 0.541950136423111
+      },
+      "P22": {
+        "anchor": "orchestra",
+        "anchor_corpus_id": "199816",
+        "density_quartile": "Q2",
+        "task_type": "civic_physical_system",
+        "anchor_d50": 0.5436437427997589
+      },
+      "P23": {
+        "anchor": "magnet",
+        "anchor_corpus_id": "134863",
+        "density_quartile": "Q2",
+        "task_type": "game_mechanic",
+        "anchor_d50": 0.5515153110027313
+      },
+      "P24": {
+        "anchor": "pollination",
+        "anchor_corpus_id": "43344",
+        "density_quartile": "Q2",
+        "task_type": "learning_activity",
+        "anchor_d50": 0.5617376565933228
+      },
+      "P25": {
+        "anchor": "origami",
+        "anchor_corpus_id": "93409",
+        "density_quartile": "Q3",
+        "task_type": "learning_activity",
+        "anchor_d50": 0.5769780278205872
+      },
+      "P26": {
+        "anchor": "morse code",
+        "anchor_corpus_id": "94337",
+        "density_quartile": "Q3",
+        "task_type": "game_mechanic",
+        "anchor_d50": 0.5848613977432251
+      },
+      "P27": {
+        "anchor": "labyrinth",
+        "anchor_corpus_id": "195048",
+        "density_quartile": "Q3",
+        "task_type": "civic_physical_system",
+        "anchor_d50": 0.5878292620182037
+      },
+      "P28": {
+        "anchor": "migration",
+        "anchor_corpus_id": "127926",
+        "density_quartile": "Q3",
+        "task_type": "game_mechanic",
+        "anchor_d50": 0.5997865200042725
+      },
+      "P29": {
+        "anchor": "cooperative",
+        "anchor_corpus_id": "64599",
+        "density_quartile": "Q3",
+        "task_type": "civic_physical_system",
+        "anchor_d50": 0.6029871106147766
+      },
+      "P30": {
+        "anchor": "tide",
+        "anchor_corpus_id": "222526",
+        "density_quartile": "Q3",
+        "task_type": "learning_activity",
+        "anchor_d50": 0.6118245124816895
+      },
+      "P31": {
+        "anchor": "osmosis",
+        "anchor_corpus_id": "192404",
+        "density_quartile": "Q4",
+        "task_type": "learning_activity",
+        "anchor_d50": 0.6204739511013031
+      },
+      "P32": {
+        "anchor": "echolocation",
+        "anchor_corpus_id": "29742",
+        "density_quartile": "Q4",
+        "task_type": "game_mechanic",
+        "anchor_d50": 0.6273110508918762
+      },
+      "P33": {
+        "anchor": "refraction",
+        "anchor_corpus_id": "118294",
+        "density_quartile": "Q4",
+        "task_type": "civic_physical_system",
+        "anchor_d50": 0.6309508979320526
+      },
+      "P34": {
+        "anchor": "arbitration",
+        "anchor_corpus_id": "180826",
+        "density_quartile": "Q4",
+        "task_type": "civic_physical_system",
+        "anchor_d50": 0.6448587775230408
+      },
+      "P35": {
+        "anchor": "pendulum",
+        "anchor_corpus_id": "4486",
+        "density_quartile": "Q4",
+        "task_type": "game_mechanic",
+        "anchor_d50": 0.6548398733139038
+      },
+      "P36": {
+        "anchor": "trust",
+        "anchor_corpus_id": "197456",
+        "density_quartile": "Q4",
+        "task_type": "learning_activity",
+        "anchor_d50": 0.6757245063781738
+      }
+    }
+  }
+}

@@ -104,136 +104,153 @@ def run_reference_pool_generation(
     top_p: float = 0.95,
     max_tokens: int = 512,
     max_retries: int = 2,
+    max_workers: int = 1,
     client: OpenAI | None = None,
 ) -> dict[str, int]:
-    """Resumably generate the 120 baseline reference responses using Qwen3-4B."""
+    """Resumably generate baseline reference responses using Qwen3-4B (optionally parallel)."""
     active_client = client or make_lm_studio_client()
     rng = np.random.default_rng(np.random.SeedSequence([execution_seed]))
     order = rng.permutation(len(stimuli))
     completed = load_completed_ref_keys(pool_path)
     pool_path.parent.mkdir(parents=True, exist_ok=True)
 
+    pending: list[tuple[int, dict[str, Any]]] = []
     counts = {"skipped": 0, "ok": 0, "error": 0}
-    with pool_path.open("a", encoding="utf-8") as out_fh:
-        for exec_pos, idx in enumerate(order):
-            stim = stimuli[int(idx)]
-            key = (stim["prompt_id"], int(stim["ref_seed"]), model_id)
-            if key in completed:
-                counts["skipped"] += 1
-                continue
+    for exec_pos, idx in enumerate(order):
+        stim = stimuli[int(idx)]
+        key = (stim["prompt_id"], int(stim["ref_seed"]), model_id)
+        if key in completed:
+            counts["skipped"] += 1
+        else:
+            pending.append((exec_pos, stim))
 
-            messages = [
-                {"role": "system", "content": stim["system_message"]},
-                {"role": "user", "content": stim["user_message"]},
-            ]
-            ref_seed = int(stim["ref_seed"])
-            seed_accepted = True
-            attempts: list[dict[str, Any]] = []
-            resp_obj = None
-            last_err: str | None = None
+    if not pending:
+        return counts
 
-            for attempt_num in range(1, max_retries + 2):
-                t0 = time.perf_counter()
-                try:
-                    req: dict[str, Any] = {
-                        "model": model_id,
-                        "messages": messages,
-                        "temperature": temperature,
-                        "top_p": top_p,
-                        "max_tokens": max_tokens,
+    def _run_one(exec_pos: int, stim: dict[str, Any]) -> dict[str, Any]:
+        messages = [
+            {"role": "system", "content": stim["system_message"]},
+            {"role": "user", "content": stim["user_message"]},
+        ]
+        ref_seed = int(stim["ref_seed"])
+        seed_accepted = True
+        attempts: list[dict[str, Any]] = []
+        resp_obj = None
+        last_err: str | None = None
+
+        for attempt_num in range(1, max_retries + 2):
+            t0 = time.perf_counter()
+            try:
+                req: dict[str, Any] = {
+                    "model": model_id,
+                    "messages": messages,
+                    "temperature": temperature,
+                    "top_p": top_p,
+                    "max_tokens": max_tokens,
+                }
+                if seed_accepted:
+                    req["seed"] = ref_seed
+                resp_obj = active_client.chat.completions.create(**req)
+                attempts.append(
+                    {
+                        "attempt": attempt_num,
+                        "status": "ok",
+                        "latency_s": round(time.perf_counter() - t0, 4),
+                        "seed_passed": seed_accepted,
                     }
-                    if seed_accepted:
-                        req["seed"] = ref_seed
-                    resp_obj = active_client.chat.completions.create(**req)
-                    attempts.append(
-                        {
-                            "attempt": attempt_num,
-                            "status": "ok",
-                            "latency_s": round(time.perf_counter() - t0, 4),
-                            "seed_passed": seed_accepted,
-                        }
-                    )
-                    last_err = None
-                    break
-                except BadRequestError as exc:
-                    msg = str(exc)
-                    attempts.append(
-                        {
-                            "attempt": attempt_num,
-                            "status": "bad_request",
-                            "error": msg,
-                            "latency_s": round(time.perf_counter() - t0, 4),
-                        }
-                    )
-                    if seed_accepted and "seed" in msg.lower():
-                        seed_accepted = False
-                        continue
-                    last_err = msg
-                    break
-                except (APIConnectionError, APITimeoutError, APIError, OSError) as exc:
-                    last_err = f"{type(exc).__name__}: {exc}"
-                    attempts.append(
-                        {
-                            "attempt": attempt_num,
-                            "status": "error",
-                            "error": last_err,
-                            "latency_s": round(time.perf_counter() - t0, 4),
-                        }
-                    )
-                    if attempt_num <= max_retries:
-                        time.sleep(min(2.0 * attempt_num, 5.0))
+                )
+                last_err = None
+                break
+            except BadRequestError as exc:
+                msg = str(exc)
+                attempts.append(
+                    {
+                        "attempt": attempt_num,
+                        "status": "bad_request",
+                        "error": msg,
+                        "latency_s": round(time.perf_counter() - t0, 4),
+                    }
+                )
+                if seed_accepted and "seed" in msg.lower():
+                    seed_accepted = False
+                    continue
+                last_err = msg
+                break
+            except (APIConnectionError, APITimeoutError, APIError, OSError) as exc:
+                last_err = f"{type(exc).__name__}: {exc}"
+                attempts.append(
+                    {
+                        "attempt": attempt_num,
+                        "status": "error",
+                        "error": last_err,
+                        "latency_s": round(time.perf_counter() - t0, 4),
+                    }
+                )
+                if attempt_num <= max_retries:
+                    time.sleep(min(2.0 * attempt_num, 5.0))
 
-            if resp_obj is not None:
-                choice = resp_obj.choices[0]
-                content = choice.message.content or ""
-                usage = resp_obj.usage
-                rec = {
-                    "ref_id": stim["ref_id"],
-                    "prompt_id": stim["prompt_id"],
-                    "anchor": stim["anchor"],
-                    "ref_seed": ref_seed,
-                    "model_id": model_id,
-                    "resolved_model": getattr(resp_obj, "model", model_id),
-                    "response_id": getattr(resp_obj, "id", None),
-                    "execution_position": exec_pos,
-                    "timestamp_utc": datetime.now(UTC).isoformat(),
-                    "status": "ok",
-                    "finish_reason": choice.finish_reason,
-                    "truncated": choice.finish_reason == "length",
-                    "response_text": content,
-                    "response_words": len(content.split()),
-                    "usage": {
-                        "prompt_tokens": getattr(usage, "prompt_tokens", None) if usage else None,
-                        "completion_tokens": getattr(usage, "completion_tokens", None) if usage else None,
-                        "total_tokens": getattr(usage, "total_tokens", None) if usage else None,
-                    },
-                    "generation_params": {
-                        "temperature": temperature,
-                        "top_p": top_p,
-                        "max_tokens": max_tokens,
-                        "seed": ref_seed if seed_accepted else None,
-                        "seed_accepted": seed_accepted,
-                    },
-                    "attempts": attempts,
-                }
-                completed.add(key)
-                counts["ok"] += 1
-            else:
-                rec = {
-                    "ref_id": stim["ref_id"],
-                    "prompt_id": stim["prompt_id"],
-                    "anchor": stim["anchor"],
-                    "ref_seed": ref_seed,
-                    "model_id": model_id,
-                    "timestamp_utc": datetime.now(UTC).isoformat(),
-                    "status": "error",
-                    "error": last_err,
-                    "attempts": attempts,
-                }
-                counts["error"] += 1
+        if resp_obj is not None:
+            choice = resp_obj.choices[0]
+            content = choice.message.content or ""
+            usage = resp_obj.usage
+            return {
+                "ref_id": stim["ref_id"],
+                "prompt_id": stim["prompt_id"],
+                "anchor": stim["anchor"],
+                "ref_seed": ref_seed,
+                "model_id": model_id,
+                "resolved_model": getattr(resp_obj, "model", model_id),
+                "response_id": getattr(resp_obj, "id", None),
+                "execution_position": exec_pos,
+                "timestamp_utc": datetime.now(UTC).isoformat(),
+                "status": "ok",
+                "finish_reason": choice.finish_reason,
+                "truncated": choice.finish_reason == "length",
+                "response_text": content,
+                "response_words": len(content.split()),
+                "usage": {
+                    "prompt_tokens": getattr(usage, "prompt_tokens", None) if usage else None,
+                    "completion_tokens": getattr(usage, "completion_tokens", None) if usage else None,
+                    "total_tokens": getattr(usage, "total_tokens", None) if usage else None,
+                },
+                "generation_params": {
+                    "temperature": temperature,
+                    "top_p": top_p,
+                    "max_tokens": max_tokens,
+                    "seed": ref_seed if seed_accepted else None,
+                    "seed_accepted": seed_accepted,
+                },
+                "attempts": attempts,
+            }
+        return {
+            "ref_id": stim["ref_id"],
+            "prompt_id": stim["prompt_id"],
+            "anchor": stim["anchor"],
+            "ref_seed": ref_seed,
+            "model_id": model_id,
+            "timestamp_utc": datetime.now(UTC).isoformat(),
+            "status": "error",
+            "error": last_err,
+            "attempts": attempts,
+        }
 
-            out_fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            out_fh.flush()
+    write_lock = threading.Lock()
+    with pool_path.open("a", encoding="utf-8") as out_fh:
+        if max_workers <= 1:
+            for exec_pos, stim in pending:
+                rec = _run_one(exec_pos, stim)
+                out_fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                out_fh.flush()
+                counts["ok" if rec["status"] == "ok" else "error"] += 1
+        else:
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futures = [pool.submit(_run_one, exec_pos, stim) for exec_pos, stim in pending]
+                for fut in as_completed(futures):
+                    rec = fut.result()
+                    with write_lock:
+                        out_fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                        out_fh.flush()
+                        counts["ok" if rec["status"] == "ok" else "error"] += 1
 
     return counts
 

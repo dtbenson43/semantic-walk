@@ -1,0 +1,288 @@
+{
+  "protocol_version": "1.0",
+  "conditions": [
+    "B",
+    "RC",
+    "RR",
+    "DC",
+    "DR"
+  ],
+  "rank_bands": {
+    "RC": [
+      11,
+      25
+    ],
+    "RR": [
+      226,
+      1125
+    ]
+  },
+  "distance_bands": {
+    "DC": [
+      0.48,
+      0.56
+    ],
+    "DR": [
+      0.66,
+      0.74
+    ]
+  },
+  "walk_seeds": [
+    42,
+    43
+  ],
+  "reference_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "prompts": [
+    {
+      "prompt_id": "P13",
+      "prompt_num": 13,
+      "density_quartile": "Q1",
+      "task_type": "game_mechanic",
+      "anchor": "calendar",
+      "anchor_corpus_id": "202435",
+      "anchor_title": "Calendar",
+      "task": "Invent a compact turn-based strategy game mechanic built around manipulating a shared calendar of seasons and deadlines. It must create strategic tension without requiring complex bookkeeping."
+    },
+    {
+      "prompt_id": "P14",
+      "prompt_num": 14,
+      "density_quartile": "Q1",
+      "task_type": "learning_activity",
+      "anchor": "volcano",
+      "anchor_corpus_id": "32146",
+      "anchor_title": "Volcano",
+      "task": "Design a hands-on tabletop classroom activity that helps middle-schoolers understand pressure buildup and volcanic eruptions without using chemical baking-soda models or digital screens."
+    },
+    {
+      "prompt_id": "P15",
+      "prompt_num": 15,
+      "density_quartile": "Q1",
+      "task_type": "civic_physical_system",
+      "anchor": "constellation",
+      "anchor_corpus_id": "35490",
+      "anchor_title": "Constellation",
+      "task": "Design a low-cost nighttime neighborhood wayfinding installation inspired by constellations that helps pedestrians navigate a dark park without relying on smartphone maps or bright floodlights."
+    },
+    {
+      "prompt_id": "P16",
+      "prompt_num": 16,
+      "density_quartile": "Q1",
+      "task_type": "learning_activity",
+      "anchor": "fossil",
+      "anchor_corpus_id": "210406",
+      "anchor_title": "Fossil",
+      "task": "Invent an interactive workshop activity that helps adults intuitively grasp deep geological time and fossilization rarity without relying on a traditional wall timeline lecture."
+    },
+    {
+      "prompt_id": "P17",
+      "prompt_num": 17,
+      "density_quartile": "Q1",
+      "task_type": "game_mechanic",
+      "anchor": "bridge",
+      "anchor_corpus_id": "22903",
+      "anchor_title": "Bridge",
+      "task": "Invent a two-player cooperative puzzle-game mechanic centered on building and crossing temporary bridges where both players' movements affect structural stability. Avoid realistic physics simulation."
+    },
+    {
+      "prompt_id": "P18",
+      "prompt_num": 18,
+      "density_quartile": "Q1",
+      "task_type": "civic_physical_system",
+      "anchor": "museum",
+      "anchor_corpus_id": "38436",
+      "anchor_title": "Museum",
+      "task": "Design a voluntary micro-museum system for a small town where residents curate rotating everyday objects in public spaces without needing dedicated staff or expensive security."
+    },
+    {
+      "prompt_id": "P19",
+      "prompt_num": 19,
+      "density_quartile": "Q2",
+      "task_type": "game_mechanic",
+      "anchor": "lichen",
+      "anchor_corpus_id": "129623",
+      "anchor_title": "Lichen",
+      "task": "Invent a territory-control board game mechanic inspired by slow-growing lichens where players expand by colonizing harsh environments rather than through direct combat."
+    },
+    {
+      "prompt_id": "P20",
+      "prompt_num": 20,
+      "density_quartile": "Q2",
+      "task_type": "civic_physical_system",
+      "anchor": "printing press",
+      "anchor_corpus_id": "160947",
+      "anchor_title": "Printing press",
+      "task": "Design an offline neighborhood bulletin and skill-sharing print system inspired by movable type that helps local residents coordinate mutual aid without social media apps."
+    },
+    {
+      "prompt_id": "P21",
+      "prompt_num": 21,
+      "density_quartile": "Q2",
+      "task_type": "learning_activity",
+      "anchor": "photosynthesis",
+      "anchor_corpus_id": "180025",
+      "anchor_title": "Photosynthesis",
+      "task": "Invent a short group tabletop game that helps high-school students understand how sunlight, water, and carbon flow through photosynthesis without memorizing chemical formulas."
+    },
+    {
+      "prompt_id": "P22",
+      "prompt_num": 22,
+      "density_quartile": "Q2",
+      "task_type": "civic_physical_system",
+      "anchor": "orchestra",
+      "anchor_corpus_id": "199816",
+      "anchor_title": "Orchestra",
+      "task": "Design a non-verbal coordination system inspired by an orchestra that helps a 30-person volunteer kitchen or workshop stay synchronized during rush periods without a shouting manager."
+    },
+    {
+      "prompt_id": "P23",
+      "prompt_num": 23,
+      "density_quartile": "Q2",
+      "task_type": "game_mechanic",
+      "anchor": "magnet",
+      "anchor_corpus_id": "134863",
+      "anchor_title": "Magnet",
+      "task": "Invent an accessible action-puzzle game mechanic built around switching magnetic attraction and repulsion on a simple grid. It must be learnable in one minute yet offer deep spatial tactics."
+    },
+    {
+      "prompt_id": "P24",
+      "prompt_num": 24,
+      "density_quartile": "Q2",
+      "task_type": "learning_activity",
+      "anchor": "pollination",
+      "anchor_corpus_id": "43344",
+      "anchor_title": "Pollination",
+      "task": "Design a classroom movement or card activity that teaches elementary students how plant-pollinator networks respond to disruption, without requiring live insects or digital devices."
+    },
+    {
+      "prompt_id": "P25",
+      "prompt_num": 25,
+      "density_quartile": "Q3",
+      "task_type": "learning_activity",
+      "anchor": "origami",
+      "anchor_corpus_id": "93409",
+      "anchor_title": "Origami",
+      "task": "Invent a hands-on paper-folding learning activity that helps beginners grasp geometric symmetry and spatial transformations without relying on equations or coordinate graphs."
+    },
+    {
+      "prompt_id": "P26",
+      "prompt_num": 26,
+      "density_quartile": "Q3",
+      "task_type": "game_mechanic",
+      "anchor": "morse code",
+      "anchor_corpus_id": "94337",
+      "anchor_title": "Morse code",
+      "task": "Invent a cooperative stealth-communication game mechanic where teammates send constrained rhythmic signals to coordinate actions without voice chat or full text messages."
+    },
+    {
+      "prompt_id": "P27",
+      "prompt_num": 27,
+      "density_quartile": "Q3",
+      "task_type": "civic_physical_system",
+      "anchor": "labyrinth",
+      "anchor_corpus_id": "195048",
+      "anchor_title": "Labyrinth",
+      "task": "Design a compact physical public-plaza walking labyrinth that encourages unhurried reflection and gentle social encounters in a busy downtown area without requiring signage explanations."
+    },
+    {
+      "prompt_id": "P28",
+      "prompt_num": 28,
+      "density_quartile": "Q3",
+      "task_type": "game_mechanic",
+      "anchor": "migration",
+      "anchor_corpus_id": "127926",
+      "anchor_title": "Migration",
+      "task": "Invent a resource-management strategy game mechanic built around seasonal migration where players must abandon built settlements rather than accumulate permanent territory."
+    },
+    {
+      "prompt_id": "P29",
+      "prompt_num": 29,
+      "density_quartile": "Q3",
+      "task_type": "civic_physical_system",
+      "anchor": "cooperative",
+      "anchor_corpus_id": "64599",
+      "anchor_title": "Cooperative",
+      "task": "Design a simple neighborhood tool-and-equipment cooperative for 80 households that keeps maintenance fair and prevents hoarding without complex accounting software."
+    },
+    {
+      "prompt_id": "P30",
+      "prompt_num": 30,
+      "density_quartile": "Q3",
+      "task_type": "learning_activity",
+      "anchor": "tide",
+      "anchor_corpus_id": "222526",
+      "anchor_title": "Tide",
+      "task": "Invent a tabletop sand-or-token classroom activity that makes tidal cycles and coastal timing intuitive to teenagers without using orbital equations or computer simulations."
+    },
+    {
+      "prompt_id": "P31",
+      "prompt_num": 31,
+      "density_quartile": "Q4",
+      "task_type": "learning_activity",
+      "anchor": "osmosis",
+      "anchor_corpus_id": "192404",
+      "anchor_title": "Osmosis",
+      "task": "Invent a quick tactile classroom game that helps teenagers intuitively understand osmosis and concentration gradients across membranes without requiring lab equipment or liquids."
+    },
+    {
+      "prompt_id": "P32",
+      "prompt_num": 32,
+      "density_quartile": "Q4",
+      "task_type": "game_mechanic",
+      "anchor": "echolocation",
+      "anchor_corpus_id": "29742",
+      "anchor_title": "Echolocation",
+      "task": "Invent an exploration puzzle-game mechanic built around sending out limited pulses that briefly reveal surroundings while also triggering environmental reactions. Avoid relying solely on audio hardware."
+    },
+    {
+      "prompt_id": "P33",
+      "prompt_num": 33,
+      "density_quartile": "Q4",
+      "task_type": "civic_physical_system",
+      "anchor": "refraction",
+      "anchor_corpus_id": "118294",
+      "anchor_title": "Refraction",
+      "task": "Design a passive daylighting or visual-art toy prototype using simple optical refraction that makes shifting sun angles playfully legible indoors without electricity."
+    },
+    {
+      "prompt_id": "P34",
+      "prompt_num": 34,
+      "density_quartile": "Q4",
+      "task_type": "civic_physical_system",
+      "anchor": "arbitration",
+      "anchor_corpus_id": "180826",
+      "anchor_title": "Arbitration",
+      "task": "Design a fair, low-conflict dispute-resolution procedure for shared residential buildings that settles everyday noise or space disagreements without lawyers or a permanent building boss."
+    },
+    {
+      "prompt_id": "P35",
+      "prompt_num": 35,
+      "density_quartile": "Q4",
+      "task_type": "game_mechanic",
+      "anchor": "pendulum",
+      "anchor_corpus_id": "4486",
+      "anchor_title": "Pendulum",
+      "task": "Invent a timing-and-rhythm puzzle game mechanic built around coupled swinging pendulums with simple one-button controls and meaningful strategic risk-reward choices."
+    },
+    {
+      "prompt_id": "P36",
+      "prompt_num": 36,
+      "density_quartile": "Q4",
+      "task_type": "learning_activity",
+      "anchor": "trust",
+      "anchor_corpus_id": "197456",
+      "anchor_title": "Trust",
+      "task": "Design a 20-minute interactive group workshop activity that helps adults experience how institutional trust is slowly built and rapidly lost, without relying on a slide lecture or the standard prisoner's dilemma matrix."
+    }
+  ]
+}

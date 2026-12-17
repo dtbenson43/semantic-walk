@@ -1,0 +1,86 @@
+{
+  "experiment": "02_reference_anchored_evaluation",
+  "frozen_utc": "2026-12-17T04:47:37.460941+00:00",
+  "model": "openai/gpt-6.2-sol",
+  "provider": {
+    "only": [
+      "openai"
+    ],
+    "allow_fallbacks": false
+  },
+  "reasoning": {
+    "effort": "low"
+  },
+  "max_tokens": 1500,
+  "seed": 42,
+  "reference_pool_size_per_task": 10,
+  "reference_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "exp01_rubric_score",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "creative_merit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "originality": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "usefulness": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "coherence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "adherence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "rationale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "creative_merit",
+          "originality",
+          "usefulness",
+          "coherence",
+          "adherence",
+          "rationale"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "system_prompt": "You are an independent, blinded evaluator scoring a single creative problem-solving response. You are provided with 10 reference baseline responses representing typical outputs for this task. Judge originality relative to this reference pool, and judge creative_merit by combining reference-relative originality with usefulness and coherence. Judge usefulness, coherence, and adherence using their standard definitions. Do not assume unstated facts, and do not reward obscure jargon or bizarre combinations unless they are coherent and useful. Return valid JSON only matching the requested schema.",
+  "rubric_dimensions": [
+    "creative_merit",
+    "originality",
+    "usefulness",
+    "coherence",
+    "adherence"
+  ]
+}
