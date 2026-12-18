@@ -19,6 +19,7 @@ from semantic_walk.exp01 import (
     sha256_file,
 )
 from semantic_walk.exp02 import build_reference_pool_stimuli, run_ref_blinded_judge, run_reference_pool_generation
+from semantic_walk.exp03 import evaluate_score_vector_against_human
 from semantic_walk.exp04 import prepare_exp04_blinded_eval
 from semantic_walk.exp05 import (
     DISTANCE_BANDS,
@@ -34,6 +35,7 @@ from semantic_walk.exp05 import (
     EXP05_WALK_SEEDS,
     RANK_BANDS,
     analyze_distance_vs_rank_interaction,
+    analyze_exp05_human_eval,
     build_exp05_walks_and_stimuli,
     plot_exp05_results,
     select_exp05_human_eval_blocks,
@@ -290,6 +292,82 @@ def cmd_analyze(args: argparse.Namespace) -> None:
     print(f"Summary -> {exp05_dir / 'summary.json'} | Plot -> {plot_path}")
 
 
+def cmd_analyze_human(args: argparse.Namespace) -> None:
+    exp05_dir: Path = args.exp05_dir
+    human_csv = exp05_dir / "human_eval_scores.csv"
+    if not human_csv.is_file():
+        raise FileNotFoundError(f"Missing human evaluation CSV: {human_csv}")
+
+    h_df = pd.read_csv(human_csv)
+    missing = {d: int(h_df[d].isna().sum()) for d in RUBRIC_DIMENSIONS if h_df[d].isna().any()}
+    if missing:
+        raise ValueError(f"Incomplete human ratings in {human_csv}: {missing}")
+
+    key_df = pd.DataFrame(
+        [json.loads(l) for l in (exp05_dir / "blinded_key.jsonl").open(encoding="utf-8") if l.strip()]
+    )
+    sol_rows = [
+        {"eval_id": r["eval_id"], **{f"sol_{d}": int(r["scores"][d]) for d in RUBRIC_DIMENSIONS}}
+        for r in (json.loads(l) for l in (exp05_dir / "scores_sol.jsonl").open(encoding="utf-8") if l.strip())
+        if r.get("status") == "ok"
+    ]
+    sol_df = pd.DataFrame(sol_rows)
+    sem_df = pd.read_csv(exp05_dir / "semantic_metrics.csv")
+    meta_df = pd.DataFrame([p.to_dict() for p in EXP05_PROMPTS])[["prompt_id", "density_quartile", "task_type"]]
+
+    merged = (
+        h_df.rename(columns={d: f"human_{d}" for d in RUBRIC_DIMENSIONS})
+        .merge(key_df, on=["eval_id", "prompt_id"], how="inner")
+        .merge(sol_df, on="eval_id", how="inner")
+        .merge(
+            sem_df[["eval_id", "min_dist_to_ref_pool", "mean_dist_to_ref_pool", "diagnostic_ref_uptake_mean"]],
+            on="eval_id",
+            how="inner",
+        )
+        .merge(meta_df, on="prompt_id", how="inner")
+    )
+    if len(merged) != 60:
+        raise ValueError(f"Expected 60 merged human+Sol rows, got {len(merged)}")
+
+    summary = analyze_exp05_human_eval(merged, bootstrap_seed=EXP05_BOOTSTRAP_SEED)
+
+    # Optional pooled Exp 01 + Exp 05 human-vs-Sol Ref agreement (120 items, 24 unique tasks)
+    exp01_csv = Path("experiments/01/human_eval_scores.csv")
+    exp01_key = Path("experiments/01/blinded_key.jsonl")
+    exp02_sol = Path("experiments/02/scores_sol.jsonl")
+    if exp01_csv.is_file() and exp01_key.is_file() and exp02_sol.is_file():
+        h1 = pd.read_csv(exp01_csv)
+        k1 = pd.DataFrame([json.loads(l) for l in exp01_key.open(encoding="utf-8") if l.strip()])
+        s1 = pd.DataFrame(
+            [
+                {"eval_id": r["eval_id"], **{f"sol_{d}": int(r["scores"][d]) for d in RUBRIC_DIMENSIONS}}
+                for r in (json.loads(l) for l in exp02_sol.open(encoding="utf-8") if l.strip())
+                if r.get("status") == "ok"
+            ]
+        )
+        d1 = (
+            h1.rename(columns={d: f"human_{d}" for d in RUBRIC_DIMENSIONS})
+            .merge(k1[["eval_id", "prompt_id"]], on=["eval_id", "prompt_id"], how="inner")
+            .merge(s1, on="eval_id", how="inner")
+        )
+        cols = ["eval_id", "prompt_id", *[f"human_{d}" for d in RUBRIC_DIMENSIONS], *[f"sol_{d}" for d in RUBRIC_DIMENSIONS]]
+        pooled = pd.concat([d1[cols], merged[cols]], ignore_index=True)
+        summary["pooled_exp01_exp05_agreement"] = {
+            "n_responses": int(len(pooled)),
+            "n_tasks": int(pooled["prompt_id"].nunique()),
+            "by_dimension": {
+                d: evaluate_score_vector_against_human(
+                    pooled, f"sol_{d}", f"human_{d}", bootstrap_seed=EXP05_BOOTSTRAP_SEED
+                )
+                for d in RUBRIC_DIMENSIONS
+            },
+        }
+
+    out_path = exp05_dir / "human_eval_summary.json"
+    out_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(f"Human eval summary -> {out_path} (n={summary['n_responses']}, {summary['n_tasks']} tasks)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Experiment 05 runner")
     parser.add_argument("--exp05-dir", type=Path, default=EXP05_DIR)
@@ -313,6 +391,9 @@ def main() -> None:
 
     p_an = sub.add_parser("analyze")
     p_an.set_defaults(func=cmd_analyze)
+
+    p_hu = sub.add_parser("analyze-human")
+    p_hu.set_defaults(func=cmd_analyze_human)
 
     args = parser.parse_args()
     args.func(args)

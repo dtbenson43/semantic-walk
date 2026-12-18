@@ -10,11 +10,14 @@ import pytest
 
 from semantic_walk.exp01 import FROZEN_PROMPTS
 from semantic_walk.exp05 import (
+    EXP05_CONDITIONS,
     EXP05_PROMPTS,
     EXP05_REF_SEEDS,
     EXP05_WALK_SEEDS,
     TASK_TYPES,
     analyze_distance_vs_rank_interaction,
+    analyze_exp05_human_eval,
+    quadratic_weighted_kappa,
     select_distance_band_hop,
     select_exp05_human_eval_blocks,
 )
@@ -88,3 +91,44 @@ def test_paired_interaction_attenuation_math() -> None:
     assert res["paired_attenuation"]["delta_beta_dist_minus_rank"] == pytest.approx(+1.0)
     assert res["paired_attenuation"]["relative_attenuation_ratio"] == pytest.approx(1.0)
     assert res["paired_attenuation"]["meets_50pct_reduction_point"] is True
+
+
+def test_exp05_human_eval_analysis_and_qwk() -> None:
+    assert quadratic_weighted_kappa([1, 2, 3, 4, 5], [1, 2, 3, 4, 5]) == pytest.approx(1.0)
+    assert quadratic_weighted_kappa([1, 2, 3, 4, 5], [5, 4, 3, 2, 1]) < 0.0
+
+    hblocks = select_exp05_human_eval_blocks()
+    rows = []
+    cond_score = {"B": 2, "RC": 3, "RR": 2, "DC": 3, "DR": 1}
+    for i, blk in enumerate(hblocks):
+        d50 = 0.46 + 0.02 * i
+        for cond in EXP05_CONDITIONS:
+            sc = cond_score[cond]
+            rows.append(
+                {
+                    "eval_id": f"e_{blk['block_id']}_{cond}",
+                    "prompt_id": blk["prompt_id"],
+                    "walk_seed": blk["walk_seed"],
+                    "condition": cond,
+                    "density_quartile": blk["density_quartile"],
+                    "task_type": blk["task_type"],
+                    "anchor": blk["anchor"],
+                    "anchor_d50": d50,
+                    "human_creative_merit": sc,
+                    "human_originality": sc,
+                    "human_usefulness": sc,
+                    "human_coherence": 5,
+                    "human_adherence": 5,
+                    "sol_creative_merit": sc,
+                    "sol_originality": sc,
+                    "sol_usefulness": sc,
+                    "sol_coherence": 4,
+                    "sol_adherence": 5,
+                }
+            )
+    summary = analyze_exp05_human_eval(pd.DataFrame(rows), n_resamples=200)
+    assert summary["n_responses"] == 60
+    assert summary["n_tasks"] == 12
+    assert summary["human_vs_sol_agreement"]["creative_merit"]["pairwise_acc_strict"] == pytest.approx(1.0)
+    assert summary["human_vs_sol_agreement"]["creative_merit"]["qwk"] == pytest.approx(1.0)
+    assert summary["pooled_close_vs_remote"]["human"]["creative_merit"]["close_minus_remote"]["mean_diff"] == pytest.approx(+1.5)

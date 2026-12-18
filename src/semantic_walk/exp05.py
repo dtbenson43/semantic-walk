@@ -24,7 +24,9 @@ from semantic_walk.clients import (
     make_lm_studio_client,
 )
 from semantic_walk.corpus import Corpus, load_normalized_corpus
+from semantic_walk.exp01.analyze import paired_contrast_analysis
 from semantic_walk.exp01.evaluate import FORBIDDEN_BLINDED_FIELDS, RUBRIC_DIMENSIONS
+from semantic_walk.exp03 import evaluate_score_vector_against_human
 from semantic_walk.exp01.manifest import (
     BASELINE_REFERENCE_TEXT,
     BOOTSTRAP_RESAMPLES,
@@ -935,3 +937,190 @@ def plot_exp05_results(
     fig.savefig(output_path, dpi=200)
     plt.close(fig)
     return output_path
+
+
+def quadratic_weighted_kappa(y1: Sequence[int] | np.ndarray, y2: Sequence[int] | np.ndarray, *, min_rating: int = 1, max_rating: int = 5) -> float:
+    """Compute Cohen's quadratic-weighted kappa for integer ordinal ratings in [min_rating, max_rating]."""
+    a = np.asarray(y1, dtype=int)
+    b = np.asarray(y2, dtype=int)
+    k = max_rating - min_rating + 1
+    O = np.zeros((k, k), dtype=np.float64)
+    for ai, bi in zip(a, b, strict=True):
+        O[ai - min_rating, bi - min_rating] += 1.0
+    total = O.sum()
+    if total == 0:
+        return float("nan")
+    O /= total
+    E = np.outer(O.sum(axis=1), O.sum(axis=0))
+    levels = np.arange(k, dtype=np.float64)
+    W = ((levels[:, None] - levels[None, :]) ** 2) / float((k - 1) ** 2)
+    denom = float((W * E).sum())
+    return float(1.0 - float((W * O).sum()) / denom) if denom > 0.0 else float("nan")
+
+
+def analyze_exp05_human_eval(
+    merged_df: pd.DataFrame,
+    *,
+    prompts: Sequence[Exp05PromptSpec] = EXP05_PROMPTS,
+    bootstrap_seed: int = EXP05_BOOTSTRAP_SEED,
+    n_resamples: int = BOOTSTRAP_RESAMPLES,
+) -> dict[str, Any]:
+    """Analyze blinded Exp 05 human scores separately alongside matched Sol Ref ratings (n=60, 12 tasks)."""
+    pids = sorted(merged_df["prompt_id"].unique())
+    sel_prompts = [p for p in prompts if p.prompt_id in set(pids)]
+    h_plain = merged_df.rename(columns={f"human_{d}": d for d in RUBRIC_DIMENSIONS})
+    s_plain = merged_df.rename(columns={f"sol_{d}": d for d in RUBRIC_DIMENSIONS})
+
+    def _score_dist(prefix: str) -> dict[str, Any]:
+        out = {}
+        for d in RUBRIC_DIMENSIONS:
+            col = merged_df[f"{prefix}_{d}"]
+            vc = col.value_counts().sort_index()
+            out[d] = {
+                "mean": float(col.mean()),
+                "std": float(col.std(ddof=1)),
+                "counts": {str(int(k)): int(v) for k, v in vc.items()},
+            }
+        return out
+
+    def _cond_summary(prefix: str) -> dict[str, Any]:
+        out = {}
+        for c in EXP05_CONDITIONS:
+            sub = merged_df[merged_df["condition"] == c]
+            out[c] = {
+                "n": int(len(sub)),
+                "metrics": {
+                    d: {"mean": float(sub[f"{prefix}_{d}"].mean()), "std": float(sub[f"{prefix}_{d}"].std(ddof=1))}
+                    for d in RUBRIC_DIMENSIONS
+                },
+            }
+        return out
+
+    contrast_pairs = (
+        ("RC", "B"),
+        ("DC", "B"),
+        ("RR", "B"),
+        ("DR", "B"),
+        ("RC", "RR"),
+        ("DC", "DR"),
+        ("RC", "DC"),
+    )
+    human_contrasts: dict[str, Any] = {}
+    sol_contrasts: dict[str, Any] = {}
+    for t, ctrl in contrast_pairs:
+        key = f"{t}_minus_{ctrl}"
+        human_contrasts[key] = {
+            d: paired_contrast_analysis(
+                h_plain, treatment=t, control=ctrl, metric=d, prompt_ids=pids, bootstrap_seed=bootstrap_seed, n_resamples=n_resamples
+            )
+            for d in RUBRIC_DIMENSIONS
+        }
+        sol_contrasts[key] = {
+            d: paired_contrast_analysis(
+                s_plain, treatment=t, control=ctrl, metric=d, prompt_ids=pids, bootstrap_seed=bootstrap_seed, n_resamples=n_resamples
+            )
+            for d in RUBRIC_DIMENSIONS
+        }
+
+    # Pooled Close = (RC+DC)/2 vs Remote = (RR+DR)/2 and vs Baseline B
+    def _pooled_group_contrasts(plain_df: pd.DataFrame) -> dict[str, Any]:
+        rng = np.random.default_rng(np.random.SeedSequence([bootstrap_seed]))
+        out: dict[str, Any] = {}
+        for d in ("creative_merit", "originality", "usefulness"):
+            piv = plain_df.pivot_table(index="prompt_id", columns="condition", values=d, aggfunc="first").reindex(pids)
+            groups = {
+                "close_minus_remote": (0.5 * (piv["RC"] + piv["DC"]) - 0.5 * (piv["RR"] + piv["DR"])).to_numpy(dtype=np.float64),
+                "close_minus_B": (0.5 * (piv["RC"] + piv["DC"]) - piv["B"]).to_numpy(dtype=np.float64),
+                "remote_minus_B": (0.5 * (piv["RR"] + piv["DR"]) - piv["B"]).to_numpy(dtype=np.float64),
+            }
+            out[d] = {}
+            for gname, arr in groups.items():
+                bidx = rng.integers(0, len(arr), size=(n_resamples, len(arr)))
+                bmeans = arr[bidx].mean(axis=1)
+                ci_lo, ci_hi = np.quantile(bmeans, [0.025, 0.975])
+                out[d][gname] = {
+                    "mean_diff": float(arr.mean()),
+                    "median_diff": float(np.median(arr)),
+                    "n_positive": int(np.sum(arr > 0.0)),
+                    "n_negative": int(np.sum(arr < 0.0)),
+                    "n_tasks": int(len(arr)),
+                    "bootstrap_ci_95": [float(ci_lo), float(ci_hi)],
+                }
+        return out
+
+    agreement: dict[str, Any] = {}
+    for d in RUBRIC_DIMENSIONS:
+        base = evaluate_score_vector_against_human(
+            merged_df, f"sol_{d}", f"human_{d}", bootstrap_seed=bootstrap_seed, n_resamples=n_resamples
+        )
+        h_arr = merged_df[f"human_{d}"].to_numpy(dtype=int)
+        s_arr = merged_df[f"sol_{d}"].to_numpy(dtype=int)
+        if np.std(h_arr) == 0.0 or np.std(s_arr) == 0.0:
+            r_p, p_p = 0.0, 1.0
+        else:
+            r_p, p_p = stats.pearsonr(h_arr, s_arr)
+        agreement[d] = {
+            **base,
+            "pearson_r": float(r_p),
+            "pearson_p": float(p_p),
+            "qwk": quadratic_weighted_kappa(h_arr, s_arr),
+            "exact_match_rate": float(np.mean(h_arr == s_arr)),
+            "within_1_rate": float(np.mean(np.abs(h_arr - s_arr) <= 1)),
+        }
+
+    within_rater: dict[str, dict[str, dict[str, float]]] = {}
+    for prefix in ("human", "sol"):
+        within_rater[prefix] = {}
+        cm = merged_df[f"{prefix}_creative_merit"].to_numpy(dtype=np.float64)
+        for d in ("originality", "usefulness", "coherence", "adherence"):
+            other = merged_df[f"{prefix}_{d}"].to_numpy(dtype=np.float64)
+            rho = float(stats.spearmanr(cm, other)[0]) if np.std(cm) > 0 and np.std(other) > 0 else 0.0
+            rp = float(stats.pearsonr(cm, other)[0]) if np.std(cm) > 0 and np.std(other) > 0 else 0.0
+            within_rater[prefix][d] = {"spearman_rho": rho, "pearson_r": rp}
+
+    semantic_agreement: dict[str, Any] = {}
+    for scol in ("min_dist_to_ref_pool", "mean_dist_to_ref_pool"):
+        if scol in merged_df.columns:
+            semantic_agreement[scol] = {
+                d: evaluate_score_vector_against_human(
+                    merged_df, scol, f"human_{d}", bootstrap_seed=bootstrap_seed, n_resamples=n_resamples
+                )
+                for d in ("creative_merit", "originality")
+            }
+
+    human_interaction = analyze_distance_vs_rank_interaction(
+        h_plain, metric="creative_merit", prompts=sel_prompts, bootstrap_seed=bootstrap_seed, n_resamples=n_resamples
+    )
+    sol_interaction_subset = analyze_distance_vs_rank_interaction(
+        s_plain, metric="creative_merit", prompts=sel_prompts, bootstrap_seed=bootstrap_seed, n_resamples=n_resamples
+    )
+
+    quartile_means: dict[str, dict[str, float]] = {}
+    if "density_quartile" in merged_df.columns:
+        piv_q = merged_df.pivot_table(
+            index="density_quartile", columns="condition", values="human_creative_merit", aggfunc="mean"
+        )
+        for q in ("Q1", "Q2", "Q3", "Q4"):
+            if q in piv_q.index:
+                row = {c: float(piv_q.loc[q, c]) for c in EXP05_CONDITIONS if c in piv_q.columns}
+                row["RR_minus_RC"] = row["RR"] - row["RC"]
+                row["DR_minus_DC"] = row["DR"] - row["DC"]
+                quartile_means[q] = row
+
+    return {
+        "n_responses": int(len(merged_df)),
+        "n_tasks": int(len(pids)),
+        "task_ids": pids,
+        "distributions": {"human": _score_dist("human"), "sol_ref": _score_dist("sol")},
+        "by_condition": {"human": _cond_summary("human"), "sol_ref": _cond_summary("sol")},
+        "paired_contrasts": {"human": human_contrasts, "sol_ref": sol_contrasts},
+        "pooled_close_vs_remote": {
+            "human": _pooled_group_contrasts(h_plain),
+            "sol_ref": _pooled_group_contrasts(s_plain),
+        },
+        "human_vs_sol_agreement": agreement,
+        "within_rater_creative_merit_correlations": within_rater,
+        "semantic_metrics_vs_human": semantic_agreement,
+        "density_interaction_12_tasks": {"human": human_interaction, "sol_ref": sol_interaction_subset},
+        "human_quartile_means_creative_merit": quartile_means,
+    }
