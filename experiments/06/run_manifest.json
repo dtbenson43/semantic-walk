@@ -1,0 +1,128 @@
+{
+  "experiment": "06_semantic_arithmetic",
+  "protocol_version": "1.1",
+  "seed": 2026121706,
+  "bootstrap_resamples": 10000,
+  "representations": [
+    "article",
+    "title",
+    "phrase"
+  ],
+  "alpha_grid": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "sweep_alphas": [
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "beta_grid": [
+    0.3,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "metadata_audit": {
+    "n_axes": 8,
+    "n_pairs": 96,
+    "n_steering_anchors": 13,
+    "n_compositions": 16,
+    "domains_by_axis": {
+      "D1": [
+        "biology",
+        "music_arts",
+        "nature_cosmos",
+        "objects_built"
+      ],
+      "D2": [
+        "earth_physics",
+        "human_life",
+        "plans_execution",
+        "visual_arts"
+      ],
+      "D3": [
+        "computing_info",
+        "economy_infrastructure",
+        "governance_structure",
+        "media_knowledge"
+      ],
+      "D4": [
+        "anatomy_sensing",
+        "landscape_environment",
+        "locomotion_machines",
+        "materials"
+      ],
+      "D5": [
+        "economics_finance",
+        "knowledge_language",
+        "science_measurement",
+        "society_institutions"
+      ],
+      "D6": [
+        "biology_games",
+        "economy_law",
+        "geopolitics_diplomacy",
+        "interpersonal_social"
+      ],
+      "D7": [
+        "africa_oceania",
+        "americas",
+        "asia",
+        "europe"
+      ],
+      "D8": [
+        "applied_profession",
+        "arts_media",
+        "formal_social",
+        "natural_science"
+      ]
+    },
+    "zero_target_training_overlap": true,
+    "stage_6c_anchor_pair_exclusions": {
+      "A06:Symbiosis": [
+        "D6_11"
+      ],
+      "A07:Currency": [
+        "D5_01"
+      ]
+    },
+    "stage_6d_anchor_pair_exclusions": {
+      "C02:Book": [
+        "D1_10",
+        "D5_07"
+      ],
+      "C04:Science": [
+        "D5_09"
+      ],
+      "C06:Currency": [
+        "D5_01"
+      ],
+      "C14:Dance": [
+        "D2_03"
+      ],
+      "C15:Airplane": [
+        "D4_01"
+      ],
+      "C16:Computer": [
+        "D4_11"
+      ]
+    }
+  },
+  "hashes": {
+    "pairs_json": "b5092134a158072d399320f486a700d0d91f7de1acb108e45d20977d5a67ba9e",
+    "compositions_json": "a44054a1b4159862f20e8562a0dc9c2c70b70d6b83e95e9408ff52c7865a196c",
+    "protocol_md": "59d9b25de9074e7377a1a9d652bc00b780fc15d8d545df847c2606aa4a41e7b0"
+  }
+}

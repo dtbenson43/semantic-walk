@@ -1,0 +1,288 @@
+{
+  "protocol_version": "1.1",
+  "steering_anchors": [
+    {
+      "anchor_id": "A01",
+      "corpus_id": "27404",
+      "title": "Gravity"
+    },
+    {
+      "anchor_id": "A02",
+      "corpus_id": "63568",
+      "title": "Democracy"
+    },
+    {
+      "anchor_id": "A03",
+      "corpus_id": "194461",
+      "title": "Fermentation"
+    },
+    {
+      "anchor_id": "A04",
+      "corpus_id": "64803",
+      "title": "Loneliness"
+    },
+    {
+      "anchor_id": "A05",
+      "corpus_id": "144798",
+      "title": "Recursion"
+    },
+    {
+      "anchor_id": "A06",
+      "corpus_id": "154401",
+      "title": "Symbiosis"
+    },
+    {
+      "anchor_id": "A07",
+      "corpus_id": "99209",
+      "title": "Currency"
+    },
+    {
+      "anchor_id": "A08",
+      "corpus_id": "178379",
+      "title": "Camouflage"
+    },
+    {
+      "anchor_id": "A09",
+      "corpus_id": "112390",
+      "title": "Entropy"
+    },
+    {
+      "anchor_id": "A10",
+      "corpus_id": "208048",
+      "title": "Memory"
+    },
+    {
+      "anchor_id": "A11",
+      "corpus_id": "77740",
+      "title": "Coral reef"
+    },
+    {
+      "anchor_id": "A12",
+      "corpus_id": "61590",
+      "title": "Clockwork"
+    },
+    {
+      "anchor_id": "A13",
+      "corpus_id": "162326",
+      "title": "Game"
+    }
+  ],
+  "compositions": [
+    {
+      "recipe_id": "C01",
+      "label": "Game + 0.7*collective + 0.4*distributed + 0.3*dynamic",
+      "anchor_corpus_id": "162326",
+      "anchor_title": "Game",
+      "weights": {
+        "D1": 0.7,
+        "D3": 0.4,
+        "D2": 0.3
+      },
+      "target_corpus_id": "132726",
+      "target_title": "Massively multiplayer online game",
+      "rationale": "Canonical motivating recipe: collective, distributed, dynamic game"
+    },
+    {
+      "recipe_id": "C02",
+      "label": "Book + 0.6*distributed + 0.5*cooperation + 0.4*collective",
+      "anchor_corpus_id": "40413",
+      "anchor_title": "Book",
+      "weights": {
+        "D3": 0.6,
+        "D6": 0.5,
+        "D1": 0.4
+      },
+      "target_corpus_id": "35567",
+      "target_title": "Wikipedia",
+      "rationale": "Collaboratively edited, distributed collective knowledge book"
+    },
+    {
+      "recipe_id": "C03",
+      "label": "Road + 0.6*collective + 0.5*cooperation",
+      "anchor_corpus_id": "17503",
+      "anchor_title": "Road",
+      "weights": {
+        "D1": 0.6,
+        "D6": 0.5
+      },
+      "target_corpus_id": "181523",
+      "target_title": "Public transport",
+      "rationale": "Shared collective transit along roads"
+    },
+    {
+      "recipe_id": "C04",
+      "label": "Science + 0.6*collective + 0.5*distributed + 0.4*cooperation",
+      "anchor_corpus_id": "151419",
+      "anchor_title": "Science",
+      "weights": {
+        "D1": 0.6,
+        "D3": 0.5,
+        "D6": 0.4
+      },
+      "target_corpus_id": "200900",
+      "target_title": "Citizen science",
+      "rationale": "Public, distributed cooperative scientific inquiry"
+    },
+    {
+      "recipe_id": "C05",
+      "label": "Bank + 0.6*collective + 0.6*cooperation",
+      "anchor_corpus_id": "201629",
+      "anchor_title": "Bank",
+      "weights": {
+        "D1": 0.6,
+        "D6": 0.6
+      },
+      "target_corpus_id": "122779",
+      "target_title": "Credit union",
+      "rationale": "Member-owned cooperative banking institution"
+    },
+    {
+      "recipe_id": "C06",
+      "label": "Currency + 0.7*distributed + 0.4*artificial",
+      "anchor_corpus_id": "99209",
+      "anchor_title": "Currency",
+      "weights": {
+        "D3": 0.7,
+        "D4": 0.4
+      },
+      "target_corpus_id": "93127",
+      "target_title": "Bitcoin",
+      "rationale": "Decentralized engineered digital currency"
+    },
+    {
+      "recipe_id": "C07",
+      "label": "Music + 0.6*dynamic + 0.5*cooperation + 0.3*distributed",
+      "anchor_corpus_id": "167665",
+      "anchor_title": "Music",
+      "weights": {
+        "D2": 0.6,
+        "D6": 0.5,
+        "D3": 0.3
+      },
+      "target_corpus_id": "105675",
+      "target_title": "Jazz",
+      "rationale": "Improvisational, dynamically interacting decentralized ensemble music"
+    },
+    {
+      "recipe_id": "C08",
+      "label": "Shop + 0.6*collective + 0.5*distributed",
+      "anchor_corpus_id": "217231",
+      "anchor_title": "Shop",
+      "weights": {
+        "D1": 0.6,
+        "D3": 0.5
+      },
+      "target_corpus_id": "107261",
+      "target_title": "Bazaar",
+      "rationale": "Collective decentralized marketplace of many small stalls"
+    },
+    {
+      "recipe_id": "C09",
+      "label": "City + 0.6*artificial + 0.4*distributed + 0.4*dynamic",
+      "anchor_corpus_id": "73048",
+      "anchor_title": "City",
+      "weights": {
+        "D4": 0.6,
+        "D3": 0.4,
+        "D2": 0.4
+      },
+      "target_corpus_id": "89803",
+      "target_title": "Smart city",
+      "rationale": "Sensor-networked, artificially instrumented adaptive city"
+    },
+    {
+      "recipe_id": "C10",
+      "label": "Ant + 0.6*collective + 0.6*artificial + 0.4*distributed",
+      "anchor_corpus_id": "34783",
+      "anchor_title": "Ant",
+      "weights": {
+        "D1": 0.6,
+        "D4": 0.6,
+        "D3": 0.4
+      },
+      "target_corpus_id": "153941",
+      "target_title": "Swarm intelligence",
+      "rationale": "Artificial distributed collective intelligence inspired by social insects"
+    },
+    {
+      "recipe_id": "C11",
+      "label": "Theatre + 0.6*collective + 0.5*dynamic",
+      "anchor_corpus_id": "197089",
+      "anchor_title": "Theatre",
+      "weights": {
+        "D1": 0.6,
+        "D2": 0.5
+      },
+      "target_corpus_id": "138330",
+      "target_title": "Carnival",
+      "rationale": "Participatory collective street festival in motion"
+    },
+    {
+      "recipe_id": "C12",
+      "label": "Meal + 0.6*collective + 0.6*cooperation",
+      "anchor_corpus_id": "107569",
+      "anchor_title": "Meal",
+      "weights": {
+        "D1": 0.6,
+        "D6": 0.6
+      },
+      "target_corpus_id": "216330",
+      "target_title": "Potluck",
+      "rationale": "Collective cooperative meal where everyone brings a shared dish"
+    },
+    {
+      "recipe_id": "C13",
+      "label": "Software + 0.6*distributed + 0.6*cooperation",
+      "anchor_corpus_id": "196179",
+      "anchor_title": "Software",
+      "weights": {
+        "D3": 0.6,
+        "D6": 0.6
+      },
+      "target_corpus_id": "136507",
+      "target_title": "Open source",
+      "rationale": "Distributed collaborative software development"
+    },
+    {
+      "recipe_id": "C14",
+      "label": "Dance + 0.6*collective + 0.5*distributed + 0.4*dynamic",
+      "anchor_corpus_id": "83964",
+      "anchor_title": "Dance",
+      "weights": {
+        "D1": 0.6,
+        "D3": 0.5,
+        "D2": 0.4
+      },
+      "target_corpus_id": "2297",
+      "target_title": "Flash mob",
+      "rationale": "Spontaneous decentralized collective public performance"
+    },
+    {
+      "recipe_id": "C15",
+      "label": "Airplane + 0.6*collective - 0.5*distributed + 0.4*dynamic",
+      "anchor_corpus_id": "179905",
+      "anchor_title": "Airplane",
+      "weights": {
+        "D1": 0.6,
+        "D3": -0.5,
+        "D2": 0.4
+      },
+      "target_corpus_id": "117697",
+      "target_title": "Air traffic control",
+      "rationale": "Centralized (-D3) dynamic coordination of collective aircraft"
+    },
+    {
+      "recipe_id": "C16",
+      "label": "Computer + 0.6*abstract + 0.5*artificial",
+      "anchor_corpus_id": "96666",
+      "anchor_title": "Computer",
+      "weights": {
+        "D5": 0.6,
+        "D4": 0.5
+      },
+      "target_corpus_id": "126780",
+      "target_title": "Artificial intelligence",
+      "rationale": "Abstract artificial cognition implemented on computers"
+    }
+  ]
+}
